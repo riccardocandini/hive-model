@@ -1,0 +1,109 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2412                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    arch        "LSB;label=32;scalar=64";
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application	pimpleFoam;
+
+//startFrom       latestTime;
+startFrom       startTime;
+startTime	0;
+
+stopAt          endTime;
+//stopAt          writeNow;  //to stop simulation 
+endTime         60;
+
+deltaT          2.5e-3;
+		//2.5e-3;
+
+writeControl    timeStep;
+writeInterval   400;
+
+purgeWrite      1;
+
+writeFormat     ascii;
+writePrecision  6;
+writeCompression off;
+
+timeFormat      general;
+timePrecision   6;
+
+runTimeModifiable yes;
+
+adjustTimeStep  no;
+maxCo           0.5;
+maxDeltaT       0.01;
+
+functions
+{
+    yPlus
+    {
+        type            yPlus;
+        libs            (fieldFunctionObjects);
+        //region          domain0;
+        writeControl    writeTime;
+        log             true;
+    }
+
+    writeCourantNo
+    {
+        type            CourantNo;
+        libs            (fieldFunctionObjects);
+        //region          domain0;
+        writeControl    writeTime;
+        executeControl  timeStep;
+    }
+    Averaging
+    {
+    	type            fieldAverage;
+	libs            ("libfieldFunctionObjects.so");
+
+	executeControl  timeStep;//writeTime 
+	executeInterval 1; //to average more often without consuming memory 
+    	writeControl    writeTime;
+	timeStart       10;
+
+	fields
+	(
+	    U
+	    {
+		mean        on;
+		prime2Mean  on;
+		base        time;
+	    }
+	    p
+	    {
+		mean        on;
+		prime2Mean  on;
+		base        time;
+	    }
+	);
+    }
+    probes
+    {
+	type            probes;
+	libs            (sampling);
+
+	fields          (p U);
+
+	#include        "probeLocations"
+
+	writeControl    timeStep;
+	writeInterval   4;
+    }
+}
+
+// ************************************************************************* //

@@ -1,0 +1,131 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      topoSetDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+actions
+(
+   {
+        name    fanning;
+        type    cellSet;
+        action  new;
+        source  cylinderToCell;
+        point1  (0.155 0 0.0375);      // Primo estremo dell'asse del cilindro
+        point2  (0.17 0 0.0375);      // Secondo estremo dell'asse del cilindro
+        radius  0.0225;          // Raggio esterno
+        innerRadius 0.0195;      // Raggio interno (crea la cavità)
+    }
+    //adjust or comment to the desired dimensions of the fanning topoSet
+    /*{
+        name    fanning;
+        type    cellSet;
+        action  subtract; //  delete
+        source  boxToCell;
+        box     (0.150 -0.05 0.0375) (0.175 0.05 0.08); 
+    }*/
+    {
+        name    fanningZone;
+        type    cellZoneSet;
+        action  new;
+        source  setToCellZone;
+        set     fanning;
+    }
+    //1
+    {
+        name    frames;
+        type    cellSet;
+        action  new;
+        source  boxToCell;
+        box (-0.14 -0.135 0) (0.14 -0.11 0.3);
+    }
+    //2
+    {
+        name    frames;
+        type    cellSet;
+        action  add;
+        source  boxToCell;
+        box (-0.14 -0.1 0) (0.14 -0.075 0.3);
+    }
+    //3
+    {
+        name    frames;
+        type    cellSet;
+        action  add;
+        source  boxToCell;
+        box (-0.14 -0.065 0) (0.14 -0.04 0.3);
+    }
+    //4
+    {
+        name    frames;
+        type    cellSet;
+        action  add;
+        source  boxToCell;
+        box (-0.14 -0.03 0) (0.14 -0.005 0.3);
+    }
+    //5
+    {
+        name    frames;
+        type    cellSet;
+        action  add;
+        source  boxToCell;
+        box (-0.14 0.005 0) (0.14 0.03 0.3);
+    }
+    //6
+    {
+        name    frames;
+        type    cellSet;
+        action  add;
+        source  boxToCell;
+        box (-0.14 0.04 0) (0.14 0.065 0.3);
+    }
+    //7
+    {
+        name    frames;
+        type    cellSet;
+        action  add;
+        source  boxToCell;
+        box (-0.14 0.075 0) (0.14 0.1 0.3);
+    }
+    //8
+    {
+        name    frames;
+        type    cellSet;
+        action  add;
+        source  boxToCell;
+        box (-0.14 0.11 0) (0.14 0.135 0.3);
+    }
+    //total
+    {
+        name    frameZone;
+        type    cellZoneSet;
+        action  new;
+        source  setToCellZone; 
+        set     frames;
+    }
+    //anti-varroa net
+    {
+        name    net;
+        type    cellSet;
+        action  new;
+        source  boxToCell;
+        box     (-0.15 -0.15 -0.024) (0.15 0.15 -0.021); 
+    }
+    {
+        name    netZone;
+        type    cellZoneSet;
+        action  new;
+        source  setToCellZone; 
+        set     net;
+    }
+);

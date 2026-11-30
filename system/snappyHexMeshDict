@@ -1,0 +1,275 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      snappyHexMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+//Mesh generated from a CHT case, copy and paste the directory polyMesh from constant/domain0 after generation of the mesh
+// Which of the steps to run
+castellatedMesh true;
+snap            true;
+addLayers       true;
+
+
+geometry
+{
+    arniaONv2_4.stl
+    {
+        type triSurfaceMesh;
+        name arnia;
+    }
+
+    wakeBox
+    {
+        type box;
+        min  (0.177  -0.05 -0.02); // previous (-0.25 -0.25 -0.15)
+        max  (0.35   0.05  0.08);   // previous  (0.3   0.25  0.5)
+    }
+
+    /*holeBox
+    {
+        type box;
+        min  (0.135  -0.035  0.005);
+        max  (0.19    0.035  0.072);
+    }*/
+
+    refinementBox
+        {
+        type box;
+        min  (-0.22 -0.22 -0.13); // previous (-0.25 -0.25 -0.15)
+        max  (0.22   0.22  0.43);   // previous  (0.25   0.25  0.5)
+    }
+}
+
+
+castellatedMeshControls
+{
+
+    maxLocalCells 2500000;
+
+    maxGlobalCells 15000000;
+
+    minRefinementCells 10;
+
+    maxLoadUnbalance 0.10;
+
+    nCellsBetweenLevels 3; //10 5 3
+
+
+    features
+    (
+        {
+	  file "arniaONv2_4.eMesh";
+	  level 5; //6. 5 works
+        }
+    );
+
+
+    refinementSurfaces
+    {
+        arnia
+        {
+            // Surface-wise min and max refinement level
+	  level (5 5); //4,6 5,5 works
+
+	  // --- AGGIUNTO per CHT: crea una cellZone/faceZone dal
+	  // volume interno alla STL, cosi' le celle interne NON
+	  // vengono rimosse ma marcate come zona separata.
+	  cellZone arnia;
+	  faceZone arnia;
+	  cellZoneInside inside;   // le celle dentro la STL chiusa -> zona "arnia"
+	  faceType internal;       // mantiene le facce come interne (conformi),
+	                            // utile per splitMeshRegions successivo
+
+	 patchInfo
+            {
+                type wall;
+                inGroups (arnia);
+            }
+        }
+    }
+
+    // Resolve sharp angles
+    resolveFeatureAngle 30;
+
+
+    // Region-wise refinement
+    // ~~~~~~~~~~~~~~~~~~~~~~
+
+    // Specifies refinement level for cells in relation to a surface. One of
+    // three modes
+    // - distance. 'levels' specifies per distance to the surface the
+    //   wanted refinement level. The distances need to be specified in
+    //   descending order.
+    // - inside. 'levels' is only one entry and only the level is used. All
+    //   cells inside the surface get refined up to the level. The surface
+    //   needs to be closed for this to be possible.
+    // - outside. Same but cells outside.
+
+refinementRegions
+{
+    arnia
+    {
+        mode distance;
+        levels (
+            (0.005  4) //0.02
+            (0.08  1) //0.075
+        );
+    }
+    
+    wakeBox 
+    {
+    	mode inside;
+    	levels ((1E15 3));
+    }
+
+    /*holeBox
+    {
+    	mode inside;
+    	levels ((1E15 3)); //5
+    }*/
+    
+    refinementBox
+    {
+        mode inside;
+        levels ((1E15 2)); 
+    }
+}
+
+
+    // NB: locationInMesh resta un punto nel dominio FLUIDO esterno
+    // alla STL arnia: con l'approccio a cellZone snappyHexMesh non
+    // rimuove piu' le celle interne, quindi non serve un secondo punto.
+    locationInMesh (0.177 0 0.04);
+
+    allowFreeStandingZoneFaces true;
+}
+
+
+snapControls
+{
+    nSmoothPatch 8; //3
+
+    tolerance 2.0;
+
+    nSolveIter 100; //30
+
+    nRelaxIter 10; //5
+
+
+        nFeatureSnapIter 8; //10
+
+        implicitFeatureSnap false;
+
+        explicitFeatureSnap true;
+
+        multiRegionFeatureSnap false;
+}
+
+// modifica i dati facendo si che lo spessore dei layer sia quello dello strato limite
+addLayersControls
+{
+    relativeSizes false;
+
+    layers
+    {
+        /*"(arnia).*"
+        {
+            nSurfaceLayers 6; //4
+        }*/
+
+        arnia
+        {
+            nSurfaceLayers 0;
+        }
+        arnia_slave
+        {
+            nSurfaceLayers 8;
+        }
+    }
+
+    expansionRatio 1.25;
+
+    firstLayerThickness 0.0001; //1e-4
+
+    minThickness 0.00002;
+
+    //thickness 0.002;
+
+    nGrow 3; //0
+
+    featureAngle 60; //60
+
+    slipFeatureAngle 30;
+
+    nRelaxIter 8; //5
+
+    nSmoothSurfaceNormals 3;//1
+
+    nSmoothNormals 5; //5 3
+
+    nSmoothThickness 15; //12 10
+
+    maxFaceThicknessRatio 0.5; //0.5
+
+    maxThicknessToMedialRatio 0.3; //0.5
+
+    minMedialAxisAngle 130;//90
+
+    nBufferCellsNoExtrude 2; //0
+
+    nLayerIter 50;
+}
+
+
+// Generic mesh quality settings. At any undoable phase these determine
+// where to undo.
+meshQualityControls
+{
+    #include "meshQualityDict"
+
+    nSmoothScale 4;
+
+    errorReduction 0.75;
+    
+    // added to refine the layer near the edge for y+ problems
+    /*maxNonOrtho 65;
+    
+    maxBoundarySkewness 3.0;
+    
+    minVolume 1e-15;
+    
+    maxAspect 100;*/
+    
+    //nSurfaceThicknessIterations 10;
+}
+
+
+// Advanced
+
+// Write flags
+writeFlags
+(
+    scalarLevels
+    layerSets
+    layerFields     // write volScalarField for layer coverage
+);
+
+
+// Merge tolerance. Is fraction of overall bounding box of initial mesh.
+// Note: the write tolerance needs to be higher than this.
+mergeTolerance 1e-6;
+
+
+// ************************************************************************* //
+

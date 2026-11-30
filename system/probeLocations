@@ -1,0 +1,134 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |						      
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Version:  v2412
+    \\  /    A nd           | Website:  www.openfoam.com 
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      probeLocations;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+probeLocations
+(
+    //probes in the hole
+    (0.1625  0      0.0165)//bottom
+    (0.1625 -0.021  0.0375)//left
+    (0.1625  0      0.0585)//top
+    (0.1625  0.021  0.0375)//right
+    (0.1625  0      0.0375)//middle
+
+    //probes at distance 1D
+    (0.22    0      0.0165)//bottom
+    (0.22   -0.021  0.0375)//left
+    (0.22    0      0.0585)//top
+    (0.22    0.021  0.0375)//right
+    (0.22    0      0.0375)//middle
+
+    //probes at distance 2D
+    (0.265   0      0.0165)//bottom
+    (0.265  -0.021  0.0375)//left
+    (0.265   0      0.0585)//top
+    (0.265   0.021  0.0375)//right
+    (0.265   0      0.0375)//middle
+    
+    //probes near the roof
+    ( 0      0     0.354)//center
+    ( 0.075   0    0.354)//front
+    ( 0     -0.075 0.354)//left
+    (-0.075   0    0.354)//back
+    ( 0      0.075 0.354)//right
+    ( 0.145 -0.075 0.354)//front left
+    ( 0.075 -0.145 0.354)//left right
+    (-0.075 -0.145 0.354)//left left
+    (-0.145 -0.075 0.354)//back right
+    (-0.145  0.075 0.354)//back left
+    (-0.075  0.145 0.354)//right right
+    ( 0.075  0.145 0.354)//right left
+    ( 0.145  0.075 0.354)//front right
+
+    //probes on the bottom
+    ( 0      0     -0.075)//center
+    ( 0.075   0    -0.075)//front
+    ( 0     -0.075 -0.075)//left
+    (-0.075   0    -0.075)//back
+    ( 0      0.075 -0.075)//right
+    ( 0.145 -0.075 -0.075)//front left
+    ( 0.075 -0.145 -0.075)//left right
+    (-0.075 -0.145 -0.075)//left left
+    (-0.145 -0.075 -0.075)//back right
+    (-0.145  0.075 -0.075)//back left
+    (-0.075  0.145 -0.075)//right right
+    ( 0.075  0.145 -0.075)//right left
+    ( 0.145  0.075 -0.075)//front right
+
+    
+    //probes in the frames
+    //wall-frame 1
+    ( 0    -0.14  0.0375)//bottom
+    ( 0    -0.14  0.1125)//medium-bottom
+    ( 0    -0.14  0.1875)//medium-top
+    ( 0    -0.14  0.2625)//top
+    (-0.07 -0.14  0.15  )//left
+    ( 0.07 -0.14  0.15  )//right
+    //frames 1-2
+    ( 0    -0.107 0.0375)//bottom
+    ( 0    -0.107 0.1125)//medium-bottom
+    ( 0    -0.107 0.1875)//medium-top
+    ( 0    -0.107 0.2625)//top
+    (-0.07 -0.107 0.15  )//left
+    ( 0.07 -0.107 0.15  )//right
+    //frames 2-3
+    ( 0    -0.07  0.0375)//bottom
+    ( 0    -0.07  0.1125)//medium-bottom
+    ( 0    -0.07  0.1875)//medium-top
+    ( 0    -0.07  0.2625)//top
+    (-0.07 -0.07  0.15  )//left
+    ( 0.07 -0.07  0.15  )//right
+    //frames 3-4
+    ( 0    -0.033 0.0375)//bottom
+    ( 0    -0.033 0.1125)//medium-bottom
+    ( 0    -0.033 0.1875)//medium-top
+    ( 0    -0.033 0.2625)//top
+    (-0.07 -0.033 0.15  )//left
+    ( 0.07 -0.033 0.15  )//right
+    //frames 4-5
+    ( 0     0     0.0375)//bottom
+    ( 0     0     0.1125)//medium-bottom
+    ( 0     0     0.1875)//medium-top
+    ( 0     0     0.2625)//top
+    (-0.07  0     0.15  )//left
+    ( 0.07  0     0.15  )//right
+    //frames 5-6
+    ( 0     0.033 0.0375)//bottom
+    ( 0     0.033 0.1125)//medium-bottom
+    ( 0     0.033 0.1875)//medium-top
+    ( 0     0.033 0.2625)//top
+    (-0.07  0.033 0.15  )//left
+    ( 0.07  0.033 0.15  )//right
+    //frames 6-7
+    ( 0     0.07  0.0375)//bottom
+    ( 0     0.07  0.1125)//medium-bottom
+    ( 0     0.07  0.1875)//medium-top
+    ( 0     0.07  0.2625)//top
+    (-0.07  0.07  0.15  )//left
+    ( 0.07  0.07  0.15  )//right
+    //frames 7-8
+    ( 0     0.107 0.0375)//bottom
+    ( 0     0.107 0.1125)//medium-bottom
+    ( 0     0.107 0.1875)//medium-top
+    ( 0     0.107 0.2625)//top
+    (-0.07  0.107 0.15  )//left
+    ( 0.07  0.107 0.15  )//right
+    //frame 8-wall
+    ( 0     0.14  0.0375)//bottom
+    ( 0     0.14  0.1125)//medium-bottom
+    ( 0     0.14  0.1875)//medium-top
+    ( 0     0.14  0.2625)//top
+    (-0.07  0.14  0.15  )//left
+    ( 0.07  0.14  0.15  )//right  
+);
