@@ -1,0 +1,75 @@
+#!/bin/bash
+
+#SBATCH --job-name ''MeshRect''
+#SBATCH --partition=prod
+##SBATCH --output=logs/job_out.%j
+##SBATCH --error=logs/job_err.%j
+#SBATCH --nodes=1
+#SBATCH --ntasks-per-node=32
+#SBATCH --time=24:00:00
+
+### Solver
+solver="pimpleFoam"
+
+### Used directories
+logDir="logs"
+
+### Processors used
+nProcs=32
+
+FH="-fileHandler collated"
+
+### Initialize the simulaiton
+#clean the log dir
+rm -rf constant/polyMesh
+rm -rf 0
+rm -rf 0.0*
+rm -rf proc*
+rm -rf postProcessing
+rm -rf $logDir
+mkdir -p $logDir
+cp -r 0.orig 0
+#touch case.foam
+
+
+#choose the config
+cp -r constant/polyMesh_hood constant/polyMesh
+#cp -r constant/polyMesh_noHood constant/polyMesh
+
+
+## Meshing
+#echo ''blockMesh''
+#time blockMesh > $logDir/1_blockMesh.log 2>&1
+#time surfaceFeatureExtract > $logDir/2_surfaceFeatureExtract.log 2>&1
+#echo ''Internal Meshing''
+#echo ''Decomposing''
+#time decomposePar $FH > $logDir/3_decomposePar.log 2>&1
+#echo ''Snap'' 
+#time mpirun -np $nProcs snappyHexMesh $FH -overwrite -parallel > $logDir/4_snappy.log 2>&1 
+#echo ''Snap done, reconstructing...''
+#time reconstructParMesh $FH -constant > $logDir/5_reconstructParMesh.log 2>&1
+#rm -rf processors*
+#echo ''Meshing done''
+#time checkMesh $FH >$lodDir/6_checkMesh.log 2>&1
+
+
+### TopoSet 
+time topoSet > $logDir/7_topoSet.log 2>&1 || exit 1
+echo ''TopoSet completed''
+
+### Decomposition
+echo ''Decomposing...''
+time decomposePar -force $FH > $logDir/8_decomposePar.log 2>&1 || exit 1
+
+### Actual simulation
+echo ''Simulating...''
+time mpirun -np $nProcs $solver -parallel $FH > $logDir/9_pimple.log 2>&1 || exit 1
+
+echo ''Done, reconstruction...''
+# Reconstruction for post processing
+time reconstructPar $FH > $logDir/10_reconstructPar.log 2>&1  || exit 1
+
+rm -r proc*
+echo ''Simulation done''
+
+echo ''Job finished''

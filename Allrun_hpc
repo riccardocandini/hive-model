@@ -1,0 +1,89 @@
+#!/bin/bash -l
+### Script for running an OpenFOAM simulation
+
+### example for slurm submission
+# adapt to your needs or ignore if not submitting to a queuing system
+#SBATCH --job-name "Beehive"
+#SBATCH --nodes=4
+#SBATCH --ntasks-per-node=112
+#SBATCH --time=24:00:00
+#SBATCH --account=IscrB_HiveFlow 
+#SBATCH --partition=dcgp_usr_prod
+#SBATCH --output=Out.out
+#SBATCH --error=Err.err
+
+### Module loads
+module load profile/eng
+module load openfoam+
+
+### Solver
+solver="pimpleFoam"
+
+nProcs=448
+FH="-fileHandler collated"
+### Used directories
+logDir="logs"
+
+### Misc
+#fvSolution=fvSolution # fvSolution.lax, fvSolution.strict
+#fvSchemes=fvSchemes.lax 
+#controlDict=controlDict.simpleFoam     # controlDict.withWrite
+#fileHandler="collated "                 # "-fileHandler hostCollated "
+
+# function to read parameters from caseDefinition...
+#function getInputParam ()
+#{
+#    varVal=`grep -w ${1} system/include/caseDefinition | cut -d ";" -f 1 | grep -v '//'`
+#    varVal=`echo ${varVal:${#1}}`
+#    echo $varVal
+#}
+
+## get input parameters
+#nProcs=`getInputParam nCores`
+#TIMESTAMP=$(date "+%Y-%m-%d_%H-%M-%S")
+
+# copy controlDict/fvSolution/fvSchemes files
+
+#cp system/${controlDict} system/controlDict
+#cp system/${fvSolution} system/fvSolution
+#cp system/${fvSchemes} system/fvSchemes
+
+# extra mpi flags
+OMPI_FLAGS="" #  "--mca pml ucx"
+
+parEx="mpirun -np ${nProcs} ${OMPI_FLAGS}"
+
+
+. ${WM_PROJECT_DIR:?}/bin/tools/RunFunctions
+
+### Initialize the simulaiton
+#clean the log dir
+rm -rf constant/polyMesh
+rm -rf 0
+virm -rf 0.0*
+#rm -rf proc*
+rm -rf postProcessing
+rm -rf $logDir
+mkdir -p $logDir
+cp -r 0.orig 0
+#touch case.foam
+
+
+#choose the config
+cp -r constant/polyMesh_hood constant/polyMesh
+#cp -r constant/polyMesh_noHood constant/polyMesh
+
+### TopoSet
+time topoSet $FH > $logDir/7_topoSet.log 2>&1 || exit 1
+echo "TopoSet completed"
+
+### Decomposition
+echo "Decomposing..."
+time decomposePar -force $FH > $logDir/8_decomposePar.log 2>&1 || exit 1
+
+### Actual simulation
+echo "Simulating..."
+time mpirun -np $nProcs $solver -parallel $FH > $logDir/9_pipmle.log 2>&1 || exit 1
+
+
+echo "Job finished"
